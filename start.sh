@@ -24,10 +24,13 @@ if [ ! -x ".venv/bin/python" ]; then
 fi
 VENV_PY=".venv/bin/python"
 
-# 3. deps
-echo "[..] Instalando dependencias (rapido depois da 1a vez)..."
-"$VENV_PY" -m pip install --upgrade pip >/dev/null 2>&1
-"$VENV_PY" -m pip install -r requirements.txt
+# 3. deps (so quando o requirements.txt mudar)
+if ! cmp -s requirements.txt .venv/requirements.lock; then
+  echo "[..] Instalando dependencias..."
+  "$VENV_PY" -m pip install --upgrade pip >/dev/null 2>&1
+  "$VENV_PY" -m pip install -r requirements.txt
+  cp requirements.txt .venv/requirements.lock
+fi
 echo "[OK] Dependencias prontas."
 echo
 

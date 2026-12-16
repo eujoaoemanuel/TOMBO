@@ -40,14 +40,18 @@ if not exist ".venv\Scripts\python.exe" (
 )
 set "VENV_PY=.venv\Scripts\python.exe"
 
-REM --- 3. instalar/atualizar dependencias ---
-echo [..] Instalando dependencias ^(rapido depois da 1a vez^)...
-"%VENV_PY%" -m pip install --upgrade pip >nul 2>&1
-"%VENV_PY%" -m pip install -r requirements.txt
+REM --- 3. instalar dependencias (so quando o requirements.txt mudar) ---
+fc /b requirements.txt .venv\requirements.lock >nul 2>&1
 if errorlevel 1 (
-    echo [ERRO] Falha ao instalar as dependencias.
-    pause
-    exit /b 1
+    echo [..] Instalando dependencias...
+    "%VENV_PY%" -m pip install --upgrade pip >nul 2>&1
+    "%VENV_PY%" -m pip install -r requirements.txt
+    if errorlevel 1 (
+        echo [ERRO] Falha ao instalar as dependencias.
+        pause
+        exit /b 1
+    )
+    copy /y requirements.txt .venv\requirements.lock >nul
 )
 echo [OK] Dependencias prontas.
 echo.
