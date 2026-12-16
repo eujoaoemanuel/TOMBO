@@ -1,0 +1,15 @@
+[project]
+name = "abnt-ref-bot"
+version = "2.0.0"
+description = "Bot de Discord que transforma um link ou DOI numa referência ABNT NBR 6023:2018."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
