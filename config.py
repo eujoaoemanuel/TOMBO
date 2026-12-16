@@ -1,21 +1,19 @@
-"""
-Configurações centrais do bot.
+"""Ajustes do bot. Tudo que dá para mudar sem mexer no resto do código fica aqui."""
 
-Mexa AQUI pra ajustar o comportamento sem precisar caçar nada no resto do código.
-É o primeiro lugar onde os upgrades do roadmap vão encostar.
-"""
+import os
 
-# Cor da barra lateral dos embeds (hex).
-EMBED_COLOR = 0x2ECC71
+from dotenv import load_dotenv
 
-# Formato padrão das referências. Futuro: "APA", "VANCOUVER".
-FORMATO_PADRAO = "ABNT"
+load_dotenv()
 
-# Timeout (segundos) das requisições de rede ao ler uma página.
+# Cor da borda do cartão: o pardo das fichas de catálogo de biblioteca.
+COR_FICHA = 0xB08D57
+
+# Segundos de espera ao abrir uma página ou consultar o Crossref.
 HTTP_TIMEOUT = 15
 
-# User-Agent enviado ao raspar páginas. Alguns sites bloqueiam bots sem isso.
-USER_AGENT = (
-    "Mozilla/5.0 (compatible; ABNTRefBot/1.0; "
-    "+https://github.com/seu-usuario/abnt-ref-bot)"
-)
+# Como o bot se apresenta aos sites. Alguns bloqueiam quem não se identifica.
+USER_AGENT = "ABNTRefBot/2.0 (+https://github.com/eujoaoemanuel/abnt-ref-bot)"
+
+# E-mail opcional (CONTATO no .env). O Crossref dá prioridade a quem se identifica.
+CONTATO = os.getenv("CONTATO", "").strip()
