@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 
 echo "============================================"
-echo "   ABNT Ref Bot - inicializador"
+echo "   TOMBO (bot do Discord) - inicializador"
 echo "============================================"
 echo
 

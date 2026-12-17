@@ -1,7 +1,7 @@
 [project]
-name = "abnt-ref-bot"
-version = "2.0.0"
-description = "Bot de Discord que transforma um link ou DOI numa referência ABNT NBR 6023:2018."
+name = "tombo"
+version = "3.0.0"
+description = "Referências ABNT NBR 6023:2018 a partir de um link, DOI, ISBN ou título — bot de Discord."
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]

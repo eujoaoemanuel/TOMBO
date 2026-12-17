@@ -1,10 +1,10 @@
 @echo off
 setlocal enabledelayedexpansion
-title ABNT Ref Bot
+title TOMBO - bot do Discord
 cd /d "%~dp0"
 
 echo ============================================
-echo    ABNT Ref Bot - inicializador
+echo    TOMBO (bot do Discord) - inicializador
 echo ============================================
 echo.
 
