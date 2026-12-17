@@ -2,8 +2,10 @@ from datetime import date
 
 import pytest
 
-from src.cogs.referencia import _arquivo, _ficha, _le_data, eh_instituicao
-from src.formatter import Autor, Referencia
+from tombo.abnt import Autor, Referencia
+from tombo.bot.cartao import _arquivo, _ficha
+from tombo.edicao import eh_instituicao
+from tombo.edicao import le_data as _le_data
 
 
 @pytest.mark.parametrize("valor,esperado", [

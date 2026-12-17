@@ -1,39 +1,11 @@
 import json
 from datetime import date
-from pathlib import Path
 
 import pytest
+from conftest import FIX, Resp
 
-from src import metadata
-from src.formatter import texto
-
-FIX = Path(__file__).parent / "fixtures"
-
-
-class Resp:
-    def __init__(self, body: bytes, status=200, ctype="text/html", js=None):
-        self.status_code, self.headers, self._js = status, {"Content-Type": ctype}, js
-        self.raw = type("R", (), {"read": lambda _s, n, decode_content=True: body[:n]})()
-
-    def json(self):
-        return self._js
-
-    def raise_for_status(self):
-        if self.status_code >= 400:
-            raise RuntimeError(self.status_code)
-
-
-@pytest.fixture
-def web(monkeypatch):
-    routes = {}
-
-    def fake_get(url, **kw):
-        for key, resp in routes.items():
-            if key in url:
-                return resp
-        return Resp(b"", 404)
-    monkeypatch.setattr(metadata.requests, "get", fake_get)
-    return routes
+from tombo import extrair as metadata
+from tombo.abnt import texto
 
 
 @pytest.mark.parametrize("entrada,url,doi", [
@@ -42,6 +14,7 @@ def web(monkeypatch):
     ("10.1590/abc.123.", "https://doi.org/10.1590/abc.123", "10.1590/abc.123"),
     ("www.gov.br/saude", "https://www.gov.br/saude", None),
     ("qualquer coisa", None, None),
+    ("um título com espaços.com", None, None),
 ])
 def test_normalizar(entrada, url, doi):
     assert metadata.normalizar(entrada) == (url, doi)
@@ -88,20 +61,34 @@ def test_citation_tags_viram_artigo_com_todos_os_autores(web):
     assert "Revista de Saúde Coletiva, v. 12, n. 3, p. 101-118, set. 2022." in texto(ref)
 
 
-@pytest.mark.parametrize("status,trecho", [(403, "bloqueou"), (404, "404"), (500, "erro 500")])
+def test_site_que_bloqueia_vira_referencia_parcial_com_aviso(web):
+    web["site.com"] = Resp(b"", 403)
+    ref = metadata.extrair("https://site.com/x")
+    assert ref.aviso and "bloqueou" in ref.aviso
+    assert ref.url == "https://site.com/x" and ref.veiculo == "site.com"
+    assert "título" in ref.faltando()
+
+
+@pytest.mark.parametrize("status,trecho", [(404, "404"), (500, "erro 500")])
 def test_erros_viram_frases(web, status, trecho):
     web["site.com"] = Resp(b"", status)
     with pytest.raises(metadata.FonteIlegivel, match=trecho):
         metadata.extrair("https://site.com/x")
 
 
-def test_pdf_e_avisado(web):
-    web["site.com"] = Resp(b"%PDF", ctype="application/pdf")
-    with pytest.raises(metadata.FonteIlegivel, match="arquivo"):
+def test_pdf_corrompido_e_avisado(web):
+    web["site.com"] = Resp(b"%PDF-1.4 lixo", ctype="application/pdf")
+    with pytest.raises(metadata.FonteIlegivel, match="PDF"):
         metadata.extrair("https://site.com/a.pdf")
+
+
+def test_arquivo_que_nao_e_pagina(web):
+    web["site.com"] = Resp(b"PK\x03\x04", ctype="application/zip")
+    with pytest.raises(metadata.FonteIlegivel, match="arquivo"):
+        metadata.extrair("https://site.com/a.zip")
 
 
 def test_doi_inexistente(web):
     web["api.crossref.org"] = Resp(b"", 404)
-    with pytest.raises(metadata.FonteIlegivel, match="não existe"):
+    with pytest.raises(metadata.FonteIlegivel, match="nem no DataCite"):
         metadata.extrair("10.9999/nada")
