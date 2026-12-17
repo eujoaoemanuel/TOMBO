@@ -1,4 +1,4 @@
-"""ABNT Ref Bot — referências NBR 6023 a partir de um link, direto no Discord.
+"""TOMBO no Discord — referências NBR 6023 a partir de um link, DOI, ISBN ou título.
 
 Rodar:  start.bat (Windows) ou ./start.sh (Linux/Mac). Eles cuidam do resto.
 Na mão: python bot.py
@@ -15,8 +15,8 @@ import discord
 from discord.ext import commands
 from dotenv import load_dotenv
 
-# Comandos carregados no boot. Um comando novo = um arquivo em src/cogs/ + uma linha aqui.
-COGS = ["src.cogs.referencia"]
+# Comandos carregados no boot. Um comando novo = um arquivo em tombo/bot/ + uma linha aqui.
+COGS = ["tombo.bot.cartao"]
 
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
@@ -24,7 +24,7 @@ TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
 SERVIDOR_TESTE = os.getenv("SERVIDOR_TESTE", "").strip()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(name)s | %(message)s")
-log = logging.getLogger("abnt-ref-bot")
+log = logging.getLogger("tombo")
 
 
 class Bot(commands.Bot):
