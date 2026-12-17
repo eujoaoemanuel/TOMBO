@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from src.formatter import Autor, Referencia, markdown, rtf, texto, trechos
+from tombo.abnt import Autor, Referencia, markdown, rtf, texto, trechos
 
 HOJE = date(2026, 7, 3)
 
@@ -99,3 +99,21 @@ def test_particula_do_crossref_vai_para_os_prenomes():
     assert Autor.de_partes("da Costa", "Lúcia").abnt() == "COSTA, Lúcia da"
     assert Autor.de_partes("van Gogh", "Vincent").abnt() == "GOGH, Vincent van"
     assert Autor.de_partes("Da", "Ming").abnt() == "DA, Ming"          # sobrenome curto não some
+
+
+@pytest.mark.parametrize("segundos,texto_", [(45, "45 s"), (754, "12 min"), (83, "1 min 23 s"),
+                                             (3600, "1 h"), (3723, "1 h 2 min")])
+def test_duracao_de_video(segundos, texto_):
+    from tombo.abnt import duracao_abnt
+    assert duracao_abnt(segundos) == texto_
+
+
+def test_trabalho_academico_com_local():
+    ref = Referencia(tipo="academico", titulo="Máscaras inteiriças Tukúna",
+                     autores=[Autor.de_nome("Ubiracy de Souza Araujo")],
+                     grau="Dissertação (Mestrado em Ciências Sociais)",
+                     veiculo="Fundação Escola de Sociologia e Política de São Paulo", local="São Paulo",
+                     data=date(1986, 1, 1))
+    assert texto(ref) == ("ARAUJO, Ubiracy de Souza. Máscaras inteiriças Tukúna. 1986. Dissertação (Mestrado em "
+                          "Ciências Sociais) – Fundação Escola de Sociologia e Política de São Paulo, São Paulo, 1986.")
+    assert ("Máscaras inteiriças Tukúna", True) in trechos(ref)
