@@ -2,7 +2,9 @@
 
 **TOMBO** transforma um link, DOI, ISBN ou título de artigo numa referência no
 padrão **ABNT NBR 6023:2018**, com o negrito no lugar certo, pronta para a lista
-de referências do TCC, artigo ou dissertação, direto no Discord.
+de referências do TCC, artigo ou dissertação. Funciona de dois jeitos: como **bot
+de Discord** e como **app para computador**, que roda sem internet paga e sem
+conta em lugar nenhum.
 
 <sub><b>TOMBO</b> = <b>T</b>radutor de <b>O</b>rigens para o <b>M</b>odelo <b>B</b>ibliográfico <b>O</b>ficial.
 E, de quebra, "tombo" é o número de registro que a biblioteca dá a cada obra do
@@ -78,18 +80,57 @@ referência é refeita na hora. Só quem pediu a referência pode corrigir a fic
 **Erros em português, não em código.** "O site demorou mais de 15 s para
 responder." em vez de `ReadTimeout`.
 
-## IA local (opcional)
+## O app para computador
+
+<p align="center"><img src="docs/app.png" alt="TOMBO no computador: a ficha à esquerda, a gaveta à direita" width="100%"></p>
+
+O mesmo TOMBO, numa janela:
+
+- **Catalogar**: cole a fonte, a ficha aparece com o negrito no lugar.
+- **Copiar** leva o negrito junto: cole direto no Word ou no Google Docs.
+- **Gaveta**: guarde as referências do trabalho. Elas ficam **em ordem
+  alfabética** (como a lista final pede), salvas no seu computador, e saem todas
+  de uma vez em **Copiar tudo** ou **Exportar .rtf**.
+- **Corrigir** abre os campos para completar à mão.
+
+### IA local (opcional)
+
+<p align="center"><img src="docs/app-ia.png" alt="Baixando a IA local" width="70%"></p>
 
 Algumas páginas não publicam nenhum metadado: o autor está só escrito no texto
-("Por Carla Nunes"), a data também. Para essas, o TOMBO pode consultar uma **IA
-que roda na sua máquina** (llama.cpp, Ollama ou LM Studio) — sem mensalidade,
-sem mandar nada para fora. Coloque o endereço dela em `TOMBO_IA_URL` no `.env`.
+("Por Carla Nunes"), a data também. Para essas, o app pode usar uma **IA pequena
+que roda no seu computador** — sem mensalidade, sem mandar nada para fora.
 
+- Um clique baixa o motor ([llama.cpp](https://github.com/ggml-org/llama.cpp),
+  versão para CPU) e o modelo
+  [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF)
+  (cerca de 1,1 GB, uma vez só). Não precisa de placa de vídeo.
 - **Ela só pode apontar, não escrever.** Cada valor que ela devolve tem que
   existir letra por letra no texto da página; o resto é descartado. Assim ela
   acha um autor escrito no meio do texto, mas não consegue inventar um.
 - Ela só preenche o que a página deixou em branco, e a ficha mostra
   "+ IA local" na origem dos dados.
+- Já usa Ollama ou LM Studio? Aponte `TOMBO_IA_URL` para ele e pule o download.
+
+O bot do Discord também usa a IA local se `TOMBO_IA_URL` estiver no `.env`.
+
+### Instalar no Windows
+
+Baixe o `TOMBO-Setup-x.y.z.exe` na página de **Releases** e siga o instalador.
+Ele instala só para o seu usuário (não pede administrador), cria o atalho no
+Menu Iniciar e, se você marcar, já baixa a IA local no fim. A gaveta fica em
+`%APPDATA%\Tombo` e não é apagada ao desinstalar.
+
+> O instalador é gerado pelo GitHub Actions a cada versão
+> ([`app-windows.yml`](.github/workflows/app-windows.yml)). Ele usa o WebView2,
+> que já vem no Windows 10 e 11 atualizados.
+
+Rodar do código, em qualquer sistema:
+
+```bash
+pip install -r requirements-app.txt
+python app.py
+```
 
 ## O bot do Discord
 
@@ -154,13 +195,16 @@ Ajustes menores, como a cor da ficha e o tempo de espera das páginas, ficam em
 
 ```
 bot.py                  liga o bot do Discord
+app.py                  abre o app de mesa
 tombo/
   abnt.py               as regras da NBR 6023 (sem rede, sem interface)
   extrair.py            decide qual fonte consultar para cada entrada
   fontes/               doi.py · livro.py · midia.py · pagina.py (HTML e PDF)
   ia.py                 IA local opcional, com a regra do "só o que está escrito"
-  edicao.py             mostrar e corrigir uma ficha (separado do Discord)
+  edicao.py             o que bot e app compartilham para mostrar e corrigir
   bot/cartao.py         o /referencia, a ficha e os botões do Discord
+  app/                  a janela (pywebview), a gaveta e o motor da IA local
+installer/              PyInstaller + Inno Setup
 tests/                  casos da norma e respostas reais de cada API (sem acessar a internet)
 ```
 
@@ -182,7 +226,7 @@ documento, a entrada por título, o *et al.*, o RTF com acentos, páginas em
 ISO-8859-1 (comuns em sites brasileiros antigos), DOI do DataCite, ISBN com
 dígito verificador, YouTube, Wikipédia, PDF com e sem DOI, repositório de teses,
 busca por título que **recusa** resultado parecido, a IA que **não consegue**
-inventar autor e as mensagens de erro.
+inventar autor, a gaveta e as mensagens de erro.
 
 ## Limites conhecidos
 
@@ -199,7 +243,8 @@ Por isso toda ficha vem com *Confira com a fonte antes de usar*.
 
 ## Próximos passos
 
-- `/lista` no Discord: juntar várias referências em ordem alfabética num .rtf.
-- App para computador, com instalador e a IA local embutida.
+- `/lista` no Discord: juntar várias referências em ordem alfabética num .rtf
+  (o app já faz isso pela gaveta).
 - Trabalhos em eventos e normas técnicas.
 - APA e Vancouver.
+- Instalador para macOS.

@@ -1,7 +1,7 @@
 [project]
 name = "tombo"
 version = "3.0.0"
-description = "Referências ABNT NBR 6023:2018 a partir de um link, DOI, ISBN ou título — bot de Discord."
+description = "Referências ABNT NBR 6023:2018 a partir de um link, DOI, ISBN ou título — bot de Discord e app de mesa."
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
