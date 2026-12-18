@@ -1,4 +1,4 @@
-"""Mostrar e corrigir uma referência, sem depender do Discord."""
+"""Coisas que o bot e o app compartilham para mostrar e corrigir uma referência."""
 
 from __future__ import annotations
 

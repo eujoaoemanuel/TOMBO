@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMBO</title>
+<style>
+@font-face{font-family:"Courier Prime";font-weight:400;src:url(fontes/courier-prime-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"Courier Prime";font-weight:400;src:url(fontes/courier-prime-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:"Courier Prime";font-weight:700;src:url(fontes/courier-prime-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"Courier Prime";font-weight:700;src:url(fontes/courier-prime-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:"Plex Condensed";font-weight:400;src:url(fontes/IBMPlexSansCondensed-Regular-Latin1.woff2) format("woff2")}
+@font-face{font-family:"Plex Condensed";font-weight:600;src:url(fontes/IBMPlexSansCondensed-SemiBold-Latin1.woff2) format("woff2")}
+:root{
+  --mesa:#E9E2D2; --mesa-2:#DDD4C0; --papel:#FBF8F0; --tinta:#1F1C17; --tinta-2:#4A443A; --apagado:#857C6C;
+  --pardo:#B08D57; --pardo-escuro:#7A5E33; --vermelho:#B23A2E; --azul-linha:#C9D6E3; --ambar:#F3E3B5; --ok:#2F6B45;
+  --typer:"Courier Prime","Courier New",monospace; --rotulo:"Plex Condensed","Arial Narrow",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--mesa);color:var(--tinta);font:15px/1.5 var(--rotulo);display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pardo-escuro);outline-offset:2px}
+
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--mesa-2)}
+.marca{display:flex;align-items:baseline;gap:12px}
+.marca b{font:700 26px/1 var(--typer);letter-spacing:.02em}
+.marca span{font-size:13px;color:var(--apagado);letter-spacing:.06em;text-transform:uppercase}
+.esp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--mesa-2);border-radius:999px;
+  background:var(--papel);cursor:pointer;font-size:13px;color:var(--tinta-2)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--apagado)}
+.chip[data-on="1"] i{background:var(--ok)}
+
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);min-height:0}
+.mesa{padding:28px 32px;overflow:auto}
+.entrada{display:flex;gap:10px;max-width:760px}
+.entrada input{flex:1;padding:13px 16px;border:1px solid #C9BFA9;border-radius:6px;background:var(--papel);font-size:16px}
+.entrada input::placeholder{color:#A39985}
+.btn{padding:11px 18px;border:1px solid var(--tinta);border-radius:6px;background:var(--tinta);color:var(--papel);
+  cursor:pointer;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.btn.claro{background:transparent;color:var(--tinta);border-color:#BFB49D}
+.btn.claro:hover{background:var(--papel)}
+.btn:disabled{opacity:.5;cursor:default}
+.dica{max-width:760px;margin:10px 2px 0;font-size:13px;color:var(--apagado)}
+.dica code{font:13px var(--typer);background:var(--mesa-2);padding:1px 5px;border-radius:3px;color:var(--tinta-2)}
+
+/* a ficha de catálogo */
+.ficha{position:relative;max-width:760px;margin-top:28px;background:var(--papel);border-radius:4px;
+  box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px -12px rgba(60,45,20,.35);padding:22px 30px 44px;
+  background-image:linear-gradient(var(--vermelho),var(--vermelho));background-size:100% 2px;background-position:0 52px;background-repeat:no-repeat}
+.ficha::after{content:"";position:absolute;left:50%;bottom:14px;width:16px;height:16px;margin-left:-8px;border-radius:50%;
+  background:var(--mesa);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.ficha .cab{display:flex;gap:22px;height:30px;align-items:flex-end;font:600 11.5px var(--rotulo);letter-spacing:.1em;text-transform:uppercase;color:var(--pardo-escuro)}
+.ficha .cab span b{font:400 13px var(--typer);letter-spacing:0;text-transform:none;color:var(--tinta-2);margin-left:6px}
+.ficha .ref{margin:24px -30px 0;padding:0 30px;font:16px/28px var(--typer);color:var(--tinta);min-height:84px;word-break:break-word;
+  background:repeating-linear-gradient(transparent 0 27px,var(--azul-linha) 27px 28px)}
+.ficha .ref b{font-weight:700}
+.vazia{max-width:760px;margin-top:28px;border:2px dashed #CDBFA3;border-radius:6px;padding:40px;text-align:center;color:var(--apagado)}
+.vazia strong{display:block;font:700 18px var(--typer);color:var(--tinta-2);margin-bottom:6px}
+.avisos{margin-top:18px;display:grid;gap:8px}
+.aviso{padding:10px 14px;border-radius:4px;background:var(--ambar);font-size:14px;color:#4A3B12}
+.aviso.erro{background:#F4D7D1;color:#6B1E14}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.confira{margin:14px 0 0;font-size:13px;color:#7A6F5C;max-width:640px}
+.feito{align-self:center;font-size:13px;color:var(--ok);opacity:0;transition:opacity .2s}
+.feito.on{opacity:1}
+
+.form{display:none;max-width:760px;margin-top:18px;padding:18px 20px;background:var(--papel);border-radius:4px;border:1px solid #D9CFBA}
+.form.on{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.form label{display:grid;gap:4px;font:600 11.5px var(--rotulo);letter-spacing:.08em;text-transform:uppercase;color:var(--pardo-escuro)}
+.form label.largo{grid-column:1/-1}
+.form input{padding:9px 11px;border:1px solid #CFC5AF;border-radius:4px;background:#fff;font:15px var(--typer);letter-spacing:0;text-transform:none;color:var(--tinta)}
+.form .acoes{grid-column:1/-1;margin-top:4px}
+
+/* a gaveta */
+.gaveta{display:flex;flex-direction:column;min-height:0;background:#6E5536;color:#F3EADA;
+  background-image:linear-gradient(90deg,rgba(0,0,0,.18),transparent 14px);box-shadow:inset 0 2px 0 rgba(255,255,255,.06)}
+.gaveta header{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 20px;gap:10px;flex-wrap:wrap}
+.gaveta h2{margin:0;font:700 18px var(--typer);letter-spacing:.02em}
+.gaveta h2 small{font:400 13px var(--rotulo);color:#D6C6A8;margin-left:8px}
+.gaveta .btn.claro{color:#F3EADA;border-color:rgba(255,255,255,.3);padding:7px 12px;font-size:13px}
+.gaveta .btn.claro:hover{background:rgba(255,255,255,.08)}
+.lista{flex:1;overflow:auto;padding:14px 16px 24px}
+.letra{display:inline-block;margin:14px 0 8px 6px;padding:2px 12px 1px;border-radius:5px 5px 0 0;background:#E7D7B5;color:#5A4426;font:700 13px var(--typer)}
+.item{position:relative;margin:0 0 8px;padding:12px 14px 12px 16px;background:var(--papel);color:var(--tinta);border-radius:3px;
+  font:13.5px/1.5 var(--typer);box-shadow:0 1px 0 rgba(0,0,0,.25);cursor:default}
+.item b{font-weight:700}
+.item .mini{position:absolute;right:8px;top:8px;display:none;gap:4px}
+.item:hover .mini,.item:focus-within .mini{display:flex}
+.mini button{border:1px solid #CFC5AF;background:#fff;border-radius:4px;padding:3px 8px;font:12px var(--rotulo);cursor:pointer}
+.item.novo{animation:entra .5s ease-out}
+@keyframes entra{from{transform:translateY(-6px);opacity:0}}
+.lista .nada{margin:40px 16px;text-align:center;color:#D6C6A8;font-size:14px}
+
+/* IA */
+dialog{border:0;border-radius:8px;padding:0;width:min(560px,92vw);background:var(--papel);color:var(--tinta);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(40,30,15,.35)}
+.dlg{padding:24px 26px}
+.dlg h3{margin:0 0 6px;font:700 20px var(--typer)}
+.dlg p{margin:8px 0;color:var(--tinta-2)}
+.barra{height:8px;border-radius:4px;background:var(--mesa-2);overflow:hidden;margin:14px 0 6px}
+.barra i{display:block;height:100%;width:0;background:var(--pardo-escuro);transition:width .3s}
+.dlg small{color:var(--apagado)}
+.alterna{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-weight:600}
+.alterna input{width:18px;height:18px}
+@media (max-width:900px){main{grid-template-columns:1fr}.gaveta{min-height:320px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca"><b>TOMBO</b><span>Referências · ABNT NBR 6023:2018</span></div>
+  <div class="esp"></div>
+  <button class="chip" id="chip-ia" type="button" data-on="0"><i></i><span id="chip-ia-txt">IA local desligada</span></button>
+</header>
+<main>
+  <section class="mesa" aria-label="Mesa">
+    <form class="entrada" id="f">
+      <label class="sr" for="q" style="position:absolute;left:-9999px">Fonte</label>
+      <input id="q" autocomplete="off" spellcheck="false" placeholder="Cole um link, DOI, ISBN ou o título de um artigo">
+      <button class="btn" id="ir" type="submit">Catalogar</button>
+    </form>
+    <p class="dica">Funciona com páginas, PDFs, artigos (<code>10.1590/…</code>), livros (<code>978-…</code>),
+      teses de repositórios, vídeos do YouTube e verbetes da Wikipédia.</p>
+
+    <div id="area">
+      <div class="vazia"><strong>Nenhuma ficha na mesa</strong>Cole uma fonte acima. A referência sai pronta, com o negrito no lugar.</div>
+    </div>
+
+    <div class="form" id="form">
+      <label class="largo">Autores (separe com ;)<input id="c-autores" placeholder="Maria da Silva; João Souza Filho — ou a instituição"></label>
+      <label class="largo">Título<input id="c-titulo"></label>
+      <label>Subtítulo<input id="c-subtitulo"></label>
+      <label>Site, periódico ou instituição<input id="c-veiculo"></label>
+      <label>Data de publicação<input id="c-data" placeholder="dd/mm/aaaa, mm/aaaa ou aaaa"></label>
+      <div class="acoes"><button class="btn" type="button" id="aplicar">Aplicar</button><button class="btn claro" type="button" id="cancelar">Cancelar</button></div>
+    </div>
+  </section>
+
+  <aside class="gaveta" aria-label="Gaveta">
+    <header>
+      <h2>Gaveta<small id="conta">vazia</small></h2>
+      <div class="esp"></div>
+      <button class="btn claro" type="button" id="copiar-tudo">Copiar tudo</button>
+      <button class="btn claro" type="button" id="rtf">Exportar .rtf</button>
+    </header>
+    <div class="lista" id="lista"></div>
+  </aside>
+</main>
+
+<dialog id="dlg-ia">
+  <div class="dlg">
+    <h3>IA local</h3>
+    <p>Para páginas que não dizem quem escreveu nem quando, uma IA pequena lê o começo do texto e aponta título,
+      autor e data. Ela roda no seu computador: nada é enviado, nada é cobrado.</p>
+    <p><b>Ela só pode copiar o que está escrito na página.</b> Qualquer coisa que não esteja lá, letra por letra, é descartada.</p>
+    <div id="ia-baixar">
+      <p><small>Download único de cerca de 1,1 GB (llama.cpp + Qwen2.5 1.5B). Funciona sem placa de vídeo.</small></p>
+      <div class="barra" id="barra" hidden><i></i></div>
+      <small id="ia-etapa"></small>
+      <div class="acoes"><button class="btn" type="button" id="baixar">Baixar IA local</button></div>
+    </div>
+    <label class="alterna" id="ia-alterna" hidden><input type="checkbox" id="ia-on"> Usar a IA local quando a página não tiver os dados</label>
+    <div class="acoes" style="justify-content:flex-end"><button class="btn claro" type="button" id="fechar">Fechar</button></div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* Fora do app (abrindo o arquivo no navegador) a interface roda com dados de exemplo. */
+const DEMO = (() => {
+  const fichas = [
+    {id:"a1", texto:"ANDRADE, Ana Paula. Como a vacina chegou ao interior. Agência Brasil, 5 mar. 2024. Disponível em: https://agenciabrasil.ebc.com.br/saude/noticia. Acesso em: 14 dez. 2026.",
+     html:"ANDRADE, Ana Paula. <b>Como a vacina chegou ao interior</b>. Agência Brasil, 5 mar. 2024. Disponível em: https://agenciabrasil.ebc.com.br/saude/noticia. Acesso em: 14 dez. 2026."},
+    {id:"a2", texto:"MENDES, Carlos Eduardo. Epidemiologia aplicada: métodos e práticas. Rio de Janeiro: Editora Fiocruz, 2019.",
+     html:"MENDES, Carlos Eduardo. <b>Epidemiologia aplicada</b>: métodos e práticas. Rio de Janeiro: Editora Fiocruz, 2019."},
+    {id:"a3", texto:"NORMA técnica. In: WIKIPÉDIA: a enciclopédia livre. [San Francisco, CA: Wikimedia Foundation], 2 nov. 2025. Disponível em: https://pt.wikipedia.org/wiki/Norma_t%C3%A9cnica. Acesso em: 14 dez. 2026.",
+     html:"NORMA técnica. In: <b>WIKIPÉDIA</b>: a enciclopédia livre. [San Francisco, CA: Wikimedia Foundation], 2 nov. 2025. Disponível em: https://pt.wikipedia.org/wiki/Norma_t%C3%A9cnica. Acesso em: 14 dez. 2026."},
+    {id:"a4", texto:"SOUZA, Maria de; LIMA, João Pedro. Indicador composto de risco para arboviroses. Cadernos de Saúde Pública, v. 40, n. 2, fev. 2024. DOI: https://doi.org/10.1590/0102-311x00012345.",
+     html:"SOUZA, Maria de; LIMA, João Pedro. Indicador composto de risco para arboviroses. <b>Cadernos de Saúde Pública</b>, v. 40, n. 2, fev. 2024. DOI: https://doi.org/10.1590/0102-311x00012345."},
+  ];
+  const atual = {texto:"MOURA, Ana Beatriz. Por que a terra treme no Japão. Diário de Campo, 18 set. 2024. Disponível em: https://diariodecampo.blog/terremotos. Acesso em: 14 dez. 2026.",
+    html:"MOURA, Ana Beatriz. <b>Por que a terra treme no Japão</b>. Diário de Campo, 18 set. 2024. Disponível em: https://diariodecampo.blog/terremotos. Acesso em: 14 dez. 2026.",
+    tipo:"página da web", origem:"metadados da página", acesso:"14 dez. 2026", faltando:[], aviso:null,
+    campos:{autores:"Ana Beatriz Moura", titulo:"Por que a terra treme no Japão", subtitulo:"", veiculo:"Diário de Campo", data:"18/09/2024"}, ref:{}};
+  return {
+    referencia: async q => q.includes("bloq") ? {ok:true, ficha:{...atual, texto:"", html:"[Título não identificado]. site.com.br. Disponível em: https://site.com.br/bloq. Acesso em: 14 dez. 2026.",
+        origem:"só o endereço", faltando:["autor","título","data de publicação"], aviso:"O site bloqueou a leitura automática, então só o endereço foi aproveitado. Abra a página e complete título, autor e data em Corrigir."}}
+      : q.trim().split(" ").length > 1 && !q.includes(".") ? {ok:false, erro:"Não achei um artigo com esse título exato no Crossref. Mande o link, o DOI ou o ISBN."}
+      : {ok:true, ficha:atual},
+    corrigir: async (_r, c) => ({ok:true, ficha:{...atual, campos:c, origem:"corrigido à mão"}}),
+    guardar: async () => { fichas.push({id:"a"+(fichas.length+1), ...atual}); return {ok:true, id:"a"+fichas.length, gaveta:DEMO.ordenar()}; },
+    tirar: async id => { fichas.splice(fichas.findIndex(f => f.id === id), 1); return DEMO.ordenar(); },
+    listar: async () => DEMO.ordenar(),
+    ordenar: () => [...fichas].sort((a,b) => a.texto.localeCompare(b.texto, "pt")),
+    exportar_rtf: async () => ({ok:true, caminho:"referencias.rtf"}),
+    _baixando: false,
+    ia_estado: async () => ({ligada:false, instalada:false, rodando:false, externa:false,
+      download: DEMO._baixando ? {rodando:true, etapa:"baixando o modelo (≈1,1 GB)", feito:420e6, total:1.12e9} : {rodando:false}}),
+    ia_baixar: async () => { DEMO._baixando = true; return DEMO.ia_estado(); },
+    ia_ligar: async v => ({ligada:v, instalada:true, rodando:v, download:{}}),
+  };
+})();
+const api = () => (window.pywebview && window.pywebview.api) || DEMO;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let atual = null, recemGuardado = null;
+
+/* Copiar com negrito: HTML para Word/Docs, texto puro para o resto. */
+async function copiar(html, texto, botao){
+  const doc = `<div style="font-family:'Times New Roman',serif;font-size:12pt">${html}</div>`;
+  try{
+    await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([doc],{type:"text/html"}),"text/plain":new Blob([texto],{type:"text/plain"})})]);
+  }catch(e){
+    const div = Object.assign(document.createElement("div"), {innerHTML:doc, contentEditable:"true"});
+    div.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(div);
+    const r = document.createRange(); r.selectNodeContents(div); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.execCommand("copy"); s.removeAllRanges(); div.remove();
+  }
+  if(botao){ const t = botao.textContent; botao.textContent = "Copiado ✓"; setTimeout(() => botao.textContent = t, 1400); }
+}
+const plano = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent; };
+
+function desenhar(f){
+  atual = f; $("form").classList.remove("on");
+  if(!f){ $("area").innerHTML = `<div class="vazia"><strong>Nenhuma ficha na mesa</strong>Cole uma fonte acima. A referência sai pronta, com o negrito no lugar.</div>`; return; }
+  const avisos = [];
+  if(f.aviso) avisos.push(`<div class="aviso">${esc(f.aviso)}</div>`);
+  if(f.faltando.length) avisos.push(`<div class="aviso">Não encontrei: <b>${esc(f.faltando.join(", "))}</b>. Use <i>Corrigir</i> para completar antes de usar.</div>`);
+  $("area").innerHTML = `
+    <article class="ficha" aria-label="Ficha">
+      <div class="cab"><span>Tipo<b>${esc(f.tipo)}</b></span><span>Dados<b>${esc(f.origem)}</b></span>${f.acesso ? `<span>Acesso<b>${esc(f.acesso)}</b></span>` : ""}</div>
+      <p class="ref">${f.html}</p>
+    </article>
+    <div class="avisos">${avisos.join("")}</div>
+    <div class="acoes">
+      <button class="btn" type="button" id="b-copiar">Copiar</button>
+      <button class="btn claro" type="button" id="b-guardar">Guardar na gaveta</button>
+      <button class="btn claro" type="button" id="b-corrigir">Corrigir</button>
+      <span class="feito" id="feito">Guardada.</span>
+    </div>
+    <p class="confira">Confira com a fonte antes de usar. A responsabilidade pela referência é de quem assina o trabalho.</p>`;
+  $("b-copiar").onclick = e => copiar(f.html, f.texto || plano(f.html), e.target);
+  $("b-guardar").onclick = async () => { const r = await api().guardar(f.ref); recemGuardado = r.id; gaveta(r.gaveta); $("feito").classList.add("on"); };
+  $("b-corrigir").onclick = () => {
+    for(const k of ["autores","titulo","subtitulo","veiculo","data"]) $("c-"+k).value = f.campos[k] || "";
+    $("form").classList.add("on"); $("c-titulo").focus();
+  };
+}
+
+function gaveta(lista){
+  $("conta").textContent = lista.length ? `${lista.length} ficha${lista.length > 1 ? "s" : ""}` : "vazia";
+  if(!lista.length){ $("lista").innerHTML = `<p class="nada">Guarde aqui as referências do seu trabalho.<br>Elas ficam em ordem alfabética, como a lista final pede.</p>`; return; }
+  let letra = "", out = "";
+  for(const f of lista){
+    const l = (f.texto || plano(f.html)).normalize("NFD").replace(/[̀-ͯ]/g,"")[0].toUpperCase();
+    if(l !== letra){ letra = l; out += `<div class="letra">${esc(l)}</div>`; }
+    out += `<div class="item${f.id === recemGuardado ? " novo" : ""}" tabindex="0" data-id="${esc(f.id)}">${f.html}
+      <span class="mini"><button type="button" data-a="copiar">Copiar</button><button type="button" data-a="tirar">Tirar</button></span></div>`;
+  }
+  $("lista").innerHTML = out; window._lista = lista;
+  $("lista").querySelectorAll(".item").forEach(el => el.querySelectorAll("button").forEach(b => b.onclick = async () => {
+    const f = lista.find(x => x.id === el.dataset.id);
+    if(b.dataset.a === "copiar") copiar(f.html, f.texto || plano(f.html), b);
+    else gaveta(await api().tirar(f.id));
+  }));
+}
+
+$("f").onsubmit = async ev => {
+  ev.preventDefault(); const q = $("q").value.trim(); if(!q) return;
+  $("ir").disabled = true; $("ir").textContent = "Lendo…";
+  try{
+    const r = await api().referencia(q);
+    if(r.ok) desenhar(r.ficha);
+    else{ atual = null; $("area").innerHTML = `<div class="avisos" style="margin-top:28px;max-width:760px"><div class="aviso erro"><b>Não deu para montar essa.</b> ${esc(r.erro)}</div></div>`; }
+  } finally { $("ir").disabled = false; $("ir").textContent = "Catalogar"; }
+};
+$("aplicar").onclick = async () => {
+  const c = {}; for(const k of ["autores","titulo","subtitulo","veiculo","data"]) c[k] = $("c-"+k).value;
+  const r = await api().corrigir(atual.ref, c);
+  if(r.ok) desenhar(r.ficha); else alert(r.erro);
+};
+$("cancelar").onclick = () => $("form").classList.remove("on");
+$("copiar-tudo").onclick = e => { const l = window._lista || []; if(l.length) copiar(l.map(f => `<p style="margin:0 0 12pt">${f.html}</p>`).join(""), l.map(f => f.texto || plano(f.html)).join("\n\n"), e.target); };
+$("rtf").onclick = async () => { const r = await api().exportar_rtf(); if(!r.ok && r.erro) alert(r.erro); };
+
+/* IA local */
+async function iaDesenhar(e){
+  $("chip-ia").dataset.on = e.ligada && (e.rodando || e.externa) ? "1" : "0";
+  $("chip-ia-txt").textContent = e.ligada ? (e.rodando || e.externa ? "IA local ligada" : "IA local iniciando…") : "IA local desligada";
+  $("ia-baixar").hidden = e.instalada || e.externa; $("ia-alterna").hidden = !(e.instalada || e.externa); $("ia-on").checked = !!e.ligada;
+  const d = e.download || {};
+  $("barra").hidden = !d.rodando; $("baixar").disabled = !!d.rodando;
+  $("ia-etapa").textContent = d.erro || (d.rodando ? `${d.etapa}${d.total ? ` — ${Math.round(d.feito/1e6)} de ${Math.round(d.total/1e6)} MB` : ""}` : "");
+  $("barra").firstElementChild.style.width = d.total ? `${Math.round(100*d.feito/d.total)}%` : "8%";
+  if(d.rodando) setTimeout(async () => iaDesenhar(await api().ia_estado()), 800);
+}
+$("chip-ia").onclick = async () => { $("dlg-ia").showModal(); iaDesenhar(await api().ia_estado()); };
+$("fechar").onclick = () => $("dlg-ia").close();
+$("baixar").onclick = async () => iaDesenhar(await api().ia_baixar());
+$("ia-on").onchange = async e => iaDesenhar(await api().ia_ligar(e.target.checked));
+
+let iniciado = false;
+async function iniciar(){ if(iniciado) return; iniciado = true;
+  gaveta(await api().listar()); iaDesenhar(await api().ia_estado()); $("q").focus(); }
+window.addEventListener("pywebviewready", iniciar);
+if(window.pywebview && window.pywebview.api) iniciar();
+/* Sem o app por trás (arquivo aberto no navegador): mostra o exemplo. */
+setTimeout(() => { if(!("pywebview" in window)) iniciar(); }, 1500);
+</script>
+</body>
+</html>
