@@ -203,7 +203,15 @@ const DEMO = (() => {
     ia_ligar: async v => ({ligada:v, instalada:true, rodando:v, download:{}}),
   };
 })();
-const api = () => (window.pywebview && window.pywebview.api) || DEMO;
+/* Aberto pelo navegador.py: o servidor local põe um token na página; cada chamada vai para /api/<método>. */
+const TOKEN = document.querySelector('meta[name="tombo-token"]')?.content;
+const NAVEGADOR = TOKEN ? new Proxy({}, {get: (_, metodo) => async (...args) => {
+  const r = await fetch("/api/" + metodo, {method:"POST", headers:{"Content-Type":"application/json", "X-Tombo-Token":TOKEN},
+                                          body:JSON.stringify({args})});
+  if(!r.ok) throw new Error(r.status === 403 ? "Sessão expirada: recarregue a página." : `HTTP ${r.status}`);
+  return r.json();
+}}) : null;
+const api = () => (window.pywebview && window.pywebview.api) || NAVEGADOR || DEMO;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let atual = null, recemGuardado = null;
@@ -284,7 +292,13 @@ $("aplicar").onclick = async () => {
 };
 $("cancelar").onclick = () => $("form").classList.remove("on");
 $("copiar-tudo").onclick = e => { const l = window._lista || []; if(l.length) copiar(l.map(f => `<p style="margin:0 0 12pt">${f.html}</p>`).join(""), l.map(f => f.texto || plano(f.html)).join("\n\n"), e.target); };
-$("rtf").onclick = async () => { const r = await api().exportar_rtf(); if(!r.ok && r.erro) alert(r.erro); };
+$("rtf").onclick = async () => {
+  const r = await api().exportar_rtf();
+  if(r.ok && r.rtf){                               /* no navegador: o arquivo vem na resposta e vira download */
+    const a = Object.assign(document.createElement("a"), {href:URL.createObjectURL(new Blob([r.rtf], {type:"application/rtf"})), download:r.nome});
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } else if(!r.ok && r.erro) alert(r.erro);
+};
 
 /* IA local */
 async function iaDesenhar(e){
@@ -306,7 +320,7 @@ let iniciado = false;
 async function iniciar(){ if(iniciado) return; iniciado = true;
   gaveta(await api().listar()); iaDesenhar(await api().ia_estado()); $("q").focus(); }
 window.addEventListener("pywebviewready", iniciar);
-if(window.pywebview && window.pywebview.api) iniciar();
+if((window.pywebview && window.pywebview.api) || NAVEGADOR) iniciar();
 /* Sem o app por trás (arquivo aberto no navegador): mostra o exemplo. */
 setTimeout(() => { if(!("pywebview" in window)) iniciar(); }, 1500);
 </script>
