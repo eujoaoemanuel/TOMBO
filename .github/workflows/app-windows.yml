@@ -28,8 +28,9 @@ jobs:
       - name: Instalador (Inno Setup)
         shell: pwsh
         run: |
-          $env:TOMBO_VERSAO = "${{ github.ref_name }}".TrimStart("v")
-          if (-not $env:TOMBO_VERSAO -or $env:TOMBO_VERSAO -eq "main") { $env:TOMBO_VERSAO = "0.0.0-dev" }
+          # Versão só vem de uma tag (v3.0.0 -> 3.0.0). Rodando à mão num ramo, vira "0.0.0-dev".
+          if ("${{ github.ref_type }}" -eq "tag") { $env:TOMBO_VERSAO = "${{ github.ref_name }}".TrimStart("v") }
+          else { $env:TOMBO_VERSAO = "0.0.0-dev" }
           choco install innosetup --no-progress -y
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\tombo.iss
       - uses: actions/upload-artifact@v4
