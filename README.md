@@ -2,9 +2,16 @@
 
 **TOMBO** transforma um link, DOI, ISBN ou título de artigo numa referência no
 padrão **ABNT NBR 6023:2018**, com o negrito no lugar certo, pronta para a lista
-de referências do TCC, artigo ou dissertação. Funciona de dois jeitos: como **bot
-de Discord** e como **app para computador**, que roda sem internet paga e sem
-conta em lugar nenhum.
+de referências do TCC, artigo ou dissertação. Funciona de três jeitos, e só um
+precisa de Discord:
+
+| | |
+|---|---|
+| **App para computador** | instalador para Windows, ou `python app.py` |
+| **No navegador** | dois cliques em `navegador.bat` (ou `./navegador.sh`): a mesma tela em `http://127.0.0.1:8765`, sem instalar o app |
+| **Bot de Discord** | `/referencia` no seu servidor |
+
+Nos três, tudo roda na sua máquina, sem mensalidade e sem conta em lugar nenhum.
 
 <sub><b>TOMBO</b> = <b>T</b>radutor de <b>O</b>rigens para o <b>M</b>odelo <b>B</b>ibliográfico <b>O</b>ficial.
 E, de quebra, "tombo" é o número de registro que a biblioteca dá a cada obra do
@@ -132,6 +139,33 @@ pip install -r requirements-app.txt
 python app.py
 ```
 
+### No navegador, sem instalar o app
+
+`navegador.bat` (Windows) ou `./navegador.sh` abre **a mesma tela** no seu
+navegador, em `http://127.0.0.1:8765`. Serve para quem não pode instalar
+programas (computador da faculdade, por exemplo) ou usa Linux. A gaveta é a
+mesma do app, então o que você guarda num aparece no outro.
+
+Por baixo, [`navegador.py`](tombo/app/navegador.py) é um servidor pequeno, só
+da biblioteca padrão do Python, que chama exatamente as mesmas funções da
+janela. Ele foi feito para não virar uma porta aberta:
+
+- escuta só em `127.0.0.1` — ninguém na rede alcança;
+- cada vez que abre, gera um **token** que só vai dentro da página. Toda chamada
+  precisa dele, e outro site aberto no navegador não consegue ler a página para
+  pegá-lo;
+- recusa pedidos cujo `Host` não seja `127.0.0.1`/`localhost`, o que barra o
+  truque de *DNS rebinding* (um domínio de fora apontando para a sua máquina);
+- só aceita os métodos de uma lista fechada, e corpos de até 1 MB.
+
+O **Exportar .rtf** vira um download normal do navegador. Opções:
+`--porta 9000` e `--sem-abrir`.
+
+```bash
+pip install -r requirements.txt
+python navegador.py
+```
+
 ## O bot do Discord
 
 Cada resposta é uma ficha com:
@@ -196,6 +230,7 @@ Ajustes menores, como a cor da ficha e o tempo de espera das páginas, ficam em
 ```
 bot.py                  liga o bot do Discord
 app.py                  abre o app de mesa
+navegador.py            abre a mesma tela no navegador (127.0.0.1)
 tombo/
   abnt.py               as regras da NBR 6023 (sem rede, sem interface)
   extrair.py            decide qual fonte consultar para cada entrada
@@ -203,7 +238,7 @@ tombo/
   ia.py                 IA local opcional, com a regra do "só o que está escrito"
   edicao.py             o que bot e app compartilham para mostrar e corrigir
   bot/cartao.py         o /referencia, a ficha e os botões do Discord
-  app/                  a janela (pywebview), a gaveta e o motor da IA local
+  app/                  a janela (pywebview), o modo navegador, a gaveta e o motor da IA local
 installer/              PyInstaller + Inno Setup
 tests/                  casos da norma e respostas reais de cada API (sem acessar a internet)
 ```
@@ -226,7 +261,8 @@ documento, a entrada por título, o *et al.*, o RTF com acentos, páginas em
 ISO-8859-1 (comuns em sites brasileiros antigos), DOI do DataCite, ISBN com
 dígito verificador, YouTube, Wikipédia, PDF com e sem DOI, repositório de teses,
 busca por título que **recusa** resultado parecido, a IA que **não consegue**
-inventar autor, a gaveta e as mensagens de erro.
+inventar autor, a gaveta, as mensagens de erro e o modo navegador (sem token,
+com token errado ou com `Host` de fora, nada passa).
 
 ## Limites conhecidos
 
