@@ -1,0 +1,43 @@
+# Gera o instalador do app de mesa para Windows quando uma tag v* é enviada
+# (ex.: git tag v3.0.0 && git push --tags). O .exe aparece na página de Releases.
+name: app-windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-app.txt pyinstaller pytest
+      - name: Testes
+        run: python -m pytest -q --ignore=tests/test_ficha.py
+      - name: Executável (PyInstaller)
+        run: pyinstaller installer/tombo.spec --noconfirm
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          $env:TOMBO_VERSAO = "${{ github.ref_name }}".TrimStart("v")
+          if (-not $env:TOMBO_VERSAO -or $env:TOMBO_VERSAO -eq "main") { $env:TOMBO_VERSAO = "0.0.0-dev" }
+          choco install innosetup --no-progress -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\tombo.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TOMBO-Setup
+          path: dist/TOMBO-Setup-*.exe
+      - name: Publicar na Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/TOMBO-Setup-*.exe

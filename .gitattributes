@@ -1,0 +1,6 @@
+# Texto com fim de linha normalizado; arquivos binários nunca são convertidos.
+* text=auto
+*.pdf binary
+*.png binary
+*.ico binary
+*.woff2 binary
